@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Personalized Meal Planner</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #3AAFA9;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #fdfdff;
+      color: rgb(1, 0, 0);
+      padding: 2rem;
+      text-align: center;
+    }
+    .container {
+      display: flex;
+      justify-content: space-around;
+      padding: 2rem;
+    }
+    .card {
+      background-color: #17252A;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgb(255, 132, 0);
+      padding: 2rem;
+      width: 40%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #fff;
+    }
+    th, td {
+      border: 1px solid #444;
+      padding: 0.5rem;
+      text-align: left;
+    }
+    th {
+      background-color: #333;
+    }
+    #loading {
+      display: none;
+      text-align: center;
+    }
+    ul {
+      padding-left: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Personalized Meal Planner</h1><hr>
+    <h2>Al-powered dietary recommendations tailored to your needs</h2>
+     
+  </header>
+  <div class="container">
+    <div class="card">
+      <h2>Your Profile</h2>
+      <label for="dietType">Dietary Preference:</label>
+      <select id="dietType">
+        <option value="balanced">Balanced</option>
+        <option value="keto">Keto</option>
+        <option value="vegetarian">Vegetarian</option>
+        <option value="vegan">Vegan</option>
+      </select><br/><br/>
+      <label>Allergies/Restrictions:</label><br/>
+      <input type="checkbox" id="gluten" /> Gluten<br/>
+      <input type="checkbox" id="dairy" /> Dairy<br/>
+      <input type="checkbox" id="nuts" /> Nuts<br/><br/>
+      <label for="calorieTarget">Daily Calorie Target:</label>
+      <input type="number" id="calorieTarget" value="2400" /><br/><br/>
+      <button onclick="generateMealPlan()">Generate Meal Plan</button>
+    </div>
+    <div class="card">
+      <h2>Your Personalized Meal Plan</h2>
+      <div id="loading">Generating recommendations...</div>
+      <div id="mealPlanResults" style="display: none;">
+        <table id="mealTable">
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Breakfast</th>
+              <th>Lunch</th>
+              <th>Dinner</th>
+              <th>Total Calories</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="mealDetails" style="margin-top: 1rem;"></div>
+        <div id="groceryList" style="margin-top: 1rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const baseMeals = {
+      balanced: [
+        { breakfast: "Oatmeal with Berries", lunch: "Grilled Chicken Salad", dinner: "Salmon with Quinoa" },
+        { breakfast: "Greek Yogurt Parfait", lunch: "Turkey Sandwich", dinner: "Vegetable Stir Fry" },
+        { breakfast: "Scrambled Eggs & Toast", lunch: "Chicken Wrap", dinner: "Pasta with Veggies" },
+        { breakfast: "Smoothie with Banana", lunch: "Chicken Bowl", dinner: "Beef Stew" },
+        { breakfast: "Peanut Butter Toast", lunch: "Couscous Salad", dinner: "Grilled Tilapia" }
+      ],
+      keto: [
+        { breakfast: "Avocado Eggs", lunch: "Bacon Spinach Salad", dinner: "Steak with Asparagus" },
+        { breakfast: "Bulletproof Coffee", lunch: "Chicken Caesar (no croutons)", dinner: "Zucchini Noodles Alfredo" },
+        { breakfast: "Keto Pancakes", lunch: "Tuna Lettuce Wraps", dinner: "Grilled Chicken Thighs" },
+        { breakfast: "Cheese Omelet", lunch: "Shrimp Salad", dinner: "Beef Stir Fry" }
+      ],
+      vegetarian: [
+        { breakfast: "Smoothie Bowl", lunch: "Falafel Wrap", dinner: "Eggplant Parmesan" },
+        { breakfast: "Chia Pudding", lunch: "Lentil Soup", dinner: "Mushroom Risotto" },
+        { breakfast: "Avocado Toast", lunch: "Black Bean Salad", dinner: "Stuffed Peppers" },
+        { breakfast: "Fruit Salad", lunch: "Tofu Stir Fry", dinner: "Veggie Burger" }
+      ],
+      vegan: [
+        { breakfast: "Tofu Scramble", lunch: "Buddha Bowl", dinner: "Chickpea Curry" },
+        { breakfast: "Overnight Oats", lunch: "Vegan Burger", dinner: "Stuffed Bell Peppers" },
+        { breakfast: "Almond Milk Smoothie", lunch: "Quinoa Salad", dinner: "Sweet Potato Chili" },
+        { breakfast: "Vegan Toast", lunch: "Tempeh Bowl", dinner: "Lentil Tacos" }
+      ]
+    };
+
+    function generateMeals(type, targetCalories) {
+      const meals = baseMeals[type];
+      const base = meals[Math.floor(Math.random() * meals.length)];
+
+      const breakfastCalories = Math.round(targetCalories * 0.25);
+      const lunchCalories = Math.round(targetCalories * 0.35);
+      const dinnerCalories = targetCalories - breakfastCalories - lunchCalories;
+
+      return {
+        breakfast: `${base.breakfast} (${breakfastCalories} cal)`,
+        lunch: `${base.lunch} (${lunchCalories} cal)`,
+        dinner: `${base.dinner} (${dinnerCalories} cal)`,
+        calories: targetCalories,
+        breakdown: {
+          breakfast: breakfastCalories,
+          lunch: lunchCalories,
+          dinner: dinnerCalories
+        }
+      };
+    }
+
+    function generateMealPlan() {
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('mealPlanResults').style.display = 'none';
+
+      setTimeout(() => {
+        const dietType = document.getElementById('dietType').value;
+        const calorieTarget = parseInt(document.getElementById('calorieTarget').value);
+        const meal = generateMeals(dietType, calorieTarget);
+
+        document.querySelector('#mealTable tbody').innerHTML = `
+          <tr>
+            <td>1</td>
+            <td>${meal.breakfast}</td>
+            <td>${meal.lunch}</td>
+            <td>${meal.dinner}</td>
+            <td>${meal.calories}</td>
+          </tr>
+        `;
+
+        document.getElementById('mealDetails').innerHTML = `
+          <strong>Calories Breakdown:</strong>
+          <ul>
+            <li>Breakfast: ${meal.breakdown.breakfast} cal</li>
+            <li>Lunch: ${meal.breakdown.lunch} cal</li>
+            <li>Dinner: ${meal.breakdown.dinner} cal</li>
+          </ul>
+        `;
+
+        document.getElementById('groceryList').innerHTML = `
+          <strong>Sample Grocery List:</strong>
+          <ul>
+            <li>Avocados (2), Mixed Greens (300g)</li>
+            <li>Chicken Breast (500g), Eggs (6)</li>
+            <li>Quinoa (300g), Almond Milk</li>
+          </ul>
+          <button onclick="downloadGroceryList()">Download PDF</button>
+        `;
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('mealPlanResults').style.display = 'block';
+      }, 1000);
+    }
+
+    function downloadGroceryList() {
+      alert('Grocery list PDF generation would connect to Firebase or another backend.');
+    }
+  </script>
+</body>
+</html>
